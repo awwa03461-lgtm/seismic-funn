@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Seismic Tournament — Fight for the Privacy World</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game-canvas"></canvas>
+
+  <!-- ===================== HUD ===================== -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="fighter-plate left">
+        <div class="name-row"><span class="f-name" id="name-p1">ROCKY</span><span class="round-pips" id="pips-p1"><i></i><i></i></span></div>
+        <div class="health-bar"><div class="health-ghost" id="hpg-p1"></div><div class="health-fill" id="hp-p1"></div></div>
+        <div class="energy-bar"><div class="energy-fill" id="en-p1"></div><span class="energy-label">ENERGY</span></div>
+        <div class="surge-bar"><div class="surge-fill" id="sg-p1"></div><span class="surge-label">SURGE</span></div>
+        <div class="combo" id="combo-p1"></div>
+      </div>
+      <div class="timer-wrap"><div id="timer">99</div><div id="round-label">ROUND 1</div></div>
+      <div class="fighter-plate right">
+        <div class="name-row"><span class="round-pips" id="pips-p2"><i></i><i></i></span><span class="f-name" id="name-p2">JASPER</span></div>
+        <div class="health-bar rtl"><div class="health-ghost" id="hpg-p2"></div><div class="health-fill" id="hp-p2"></div></div>
+        <div class="energy-bar rtl"><div class="energy-fill" id="en-p2"></div><span class="energy-label">ENERGY</span></div>
+        <div class="surge-bar rtl"><div class="surge-fill" id="sg-p2"></div><span class="surge-label">SURGE</span></div>
+        <div class="combo" id="combo-p2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== VERSUS SCREEN ===================== -->
+  <div id="versus" class="screen hidden">
+    <div class="vs-stage-tag" id="vs-stage"></div>
+    <div class="vs-row">
+      <div class="vs-side vs-left">
+        <canvas class="vs-portrait" id="vs-p1" width="260" height="320"></canvas>
+        <div class="vs-name" id="vs-name1">ROCKY</div>
+        <div class="vs-quote" id="vs-quote1"></div>
+      </div>
+      <div class="vs-badge">VS</div>
+      <div class="vs-side vs-right">
+        <canvas class="vs-portrait" id="vs-p2" width="260" height="320"></canvas>
+        <div class="vs-name" id="vs-name2">RIVET</div>
+        <div class="vs-quote" id="vs-quote2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ANNOUNCER ===================== -->
+  <div id="announce" class="hidden"><span id="announce-text"></span></div>
+
+  <!-- ===================== MAIN MENU ===================== -->
+  <div id="menu" class="screen">
+    <div class="menu-inner">
+      <div class="title-block">
+        <div class="title-flower">✦</div>
+        <h1 class="game-title">SEISMIC<br>TOURNAMENT</h1>
+        <div class="game-subtitle">FIGHT FOR THE PRIVACY WORLD</div>
+      </div>
+      <nav class="menu-buttons">
+        <button class="btn primary" data-mode="arcade">⚔ Arcade — 5 Stage Tournament</button>
+        <button class="btn" data-mode="versus">👥 Versus — 2 Players</button>
+        <button class="btn" data-mode="training">🛡 Training</button>
+        <button class="btn ghost" id="btn-help">🎮 Controls</button>
+      </nav>
+      <div class="menu-hint">Best of 3 rounds • Touch controls appear automatically on mobile</div>
+    </div>
+  </div>
+
+  <!-- ===================== CHARACTER SELECT ===================== -->
+  <div id="select" class="screen hidden">
+    <div class="select-inner">
+      <h2 class="select-title">CHOOSE YOUR FIGHTER</h2>
+      <div class="char-cards">
+        <button class="char-card" data-char="rocky">
+          <canvas class="char-preview" id="preview-rocky" width="240" height="300"></canvas>
+          <div class="char-name">ROCKY</div>
+          <div class="char-desc">Ancient temple guardian. Slow, heavy, unstoppable.</div>
+        </button>
+        <button class="char-card" data-char="jasper">
+          <canvas class="char-preview" id="preview-jasper" width="240" height="300"></canvas>
+          <div class="char-name">JASPER</div>
+          <div class="char-desc">Wide-eyed wanderer. Scrappy, fearless, ridiculous.</div>
+        </button>
+      </div>
+      <button class="btn ghost" id="btn-select-back">← Back</button>
+    </div>
+  </div>
+
+  <!-- ===================== HELP ===================== -->
+  <div id="help" class="screen hidden">
+    <div class="panel">
+      <h2>CONTROLS</h2>
+      <div class="help-cols">
+        <div>
+          <h3>Player 1</h3>
+          <ul>
+            <li><b>A / D</b> Move (double-tap = dash)</li>
+            <li><b>W</b> Jump • <b>S</b> Block / Crouch</li>
+            <li><b>J</b> Light Punch • <b>K</b> Heavy Punch</li>
+            <li><b>L</b> Kick • <b>J+K</b> Throw</li>
+            <li><b>S + K</b> Ground Slam (shockwave)</li>
+            <li><b>U</b> Special Burst (50 energy)</li>
+            <li><b>S + U</b> Nature Heal (30 energy)</li>
+            <li><b>O</b> ⚡ Radiant Surge (full surge bar)</li>
+            <li><b>I</b> ★ Ultimate (100 energy)</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Player 2</h3>
+          <ul>
+            <li><b>◀ / ▶</b> Move (double-tap = dash)</li>
+            <li><b>▲</b> Jump • <b>▼</b> Block / Crouch</li>
+            <li><b>Num1</b> Light • <b>Num2</b> Heavy</li>
+            <li><b>Num3</b> Kick • <b>Num1+2</b> Throw</li>
+            <li><b>▼ + Num2</b> Ground Slam</li>
+            <li><b>Num4</b> Special • <b>▼+Num4</b> Heal</li>
+            <li><b>Num6</b> ⚡ Radiant Surge</li>
+            <li><b>Num5</b> ★ Ultimate</li>
+          </ul>
+        </div>
+      </div>
+      <p class="tip"><b>COMBOS:</b> cancel one attack into the next only after it CONNECTS — e.g. Light → Heavy → Kick → Special. Timing rewards skill. • Dash + attack = Boulder Rush • Surge charges slowly on its own • Esc = Pause</p>
+      <button class="btn primary" id="btn-help-back">Back</button>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE ===================== -->
+  <div id="pause" class="screen hidden">
+    <div class="panel small">
+      <h2>PAUSED</h2>
+      <button class="btn primary" id="btn-resume">Resume</button>
+      <button class="btn" id="btn-restart">Restart Match</button>
+      <button class="btn ghost" id="btn-quit">Quit to Menu</button>
+    </div>
+  </div>
+
+  <!-- ===================== MATCH END ===================== -->
+  <div id="match-end" class="screen hidden">
+    <div class="panel small">
+      <h2 id="winner-title">VICTORY!</h2>
+      <p id="winner-sub"></p>
+      <button class="btn primary" id="btn-rematch">Rematch</button>
+      <button class="btn ghost" id="btn-end-menu">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- ===================== TOUCH CONTROLS ===================== -->
+  <div id="touch" class="hidden">
+    <div id="joystick"><div id="joy-knob"></div></div>
+    <div id="touch-buttons">
+      <button class="tbtn atk" data-k="light">👊</button>
+      <button class="tbtn atk" data-k="heavy">💥</button>
+      <button class="tbtn atk" data-k="kick">🦵</button>
+      <button class="tbtn def" data-k="block">🛡</button>
+      <button class="tbtn sp"  data-k="special">◆</button>
+      <button class="tbtn srg" data-k="surge">⚡</button>
+      <button class="tbtn ult" data-k="ultimate">★</button>
+    </div>
+    <button id="tbtn-pause">II</button>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/input.js"></script>
+<script src="js/character.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/ai.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
